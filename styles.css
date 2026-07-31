@@ -1,0 +1,812 @@
+/* =========================================================================
+   ЛИМИТ — стили
+   Направление: тёмный холст, тёплое золото, крупная типографика с частичным
+   размытием строки, вертикальная модульная сетка, плёночное зерно.
+   Никаких неоновых градиентов и свечения: тёмная тема здесь — это бумага
+   ночного тиража, а не панель приборов.
+
+   Контраст (WCAG AA):
+     ink        на bg      17.2:1      accent на bg        9.9:1
+     ink-soft   на bg       8.0:1      #12100A на accent  10.5:1
+     line-strong на bg      3.7:1  — граница полей и кнопок, UI-контраст 3:1
+   ========================================================================= */
+
+:root {
+  --bg:        #0A0A0B;
+  --bg-alt:    #0D0D0F;
+  --surface:   #131315;
+  --surface-2: #191A1D;
+
+  --ink:       #F2F0EC;
+  --ink-soft:  #A8A49C;
+  --on-gold:   #12100A;
+
+  --accent:       #E8B45C;
+  --accent-hover: #F4C879;
+
+  --line:        rgba(242, 240, 236, .09);
+  --line-2:      rgba(242, 240, 236, .16);
+  --line-strong: #6E6B65;
+
+  --error: #FF8F7A;
+
+  --shell: 1240px;
+  --radius: 4px;
+  --header-h: 68px;
+
+  --ease: cubic-bezier(.22, .61, .36, 1);
+
+  /* Не косметика: от этого зависят системные виджеты — попап у select,
+     скроллбары и подстановка автозаполнения. Без него браузер считает
+     страницу светлой и красит их светлым по светлому */
+  color-scheme: dark;
+  accent-color: var(--accent);
+}
+@media (max-width: 620px) { :root { --header-h: 60px; } }
+
+/* ---------- база ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Без scroll-padding якорь уезжает под липкую шапку и фокус оказывается за ней */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 20px);
+  background: var(--bg);
+}
+main [id], section[id], .faq__q, .field__input, .offer {
+  scroll-margin-top: calc(var(--header-h) + 20px);
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip; /* не hidden: hidden ломает position:sticky у шапки */
+}
+
+[hidden] { display: none !important; }
+img { max-width: 100%; display: block; }
+
+h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -.02em; line-height: 1.06; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--accent-hover); }
+
+::selection { background: var(--accent); color: var(--on-gold); }
+
+/* ---------- фокус ---------- */
+/* Золотое кольцо + тёмная подложка: читается и на холсте, и на карточке */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 2px var(--bg);
+  border-radius: 2px;
+}
+:focus:not(:focus-visible) { outline: none; }
+/* На золотой кнопке золотое кольцо слилось бы с фоном — там оно белое */
+.btn--gold:focus-visible { outline-color: var(--ink); box-shadow: 0 0 0 2px var(--on-gold); }
+
+.skip-link {
+  position: absolute;
+  left: 16px; top: -100px;
+  z-index: 999;
+  padding: 12px 20px;
+  background: var(--accent);
+  color: var(--on-gold);
+  text-decoration: none;
+  font-weight: 600;
+  transition: top .15s var(--ease);
+}
+.skip-link:focus { top: 16px; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- раскладка ---------- */
+.shell { width: min(100% - 40px, var(--shell)); margin-inline: auto; }
+.shell--narrow { width: min(100% - 40px, 820px); }
+
+/* ---------- декорации ---------- */
+/* Обе лежат ПОД контентом: зерно поверх текста съедало бы контраст */
+.grid-lines {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: min(100% - 40px, var(--shell));
+  margin-inline: auto;
+}
+.grid-lines span { border-right: 1px solid var(--line); }
+.grid-lines span:last-child { border-right: 0; }
+@media (max-width: 720px) { .grid-lines { grid-template-columns: repeat(2, 1fr); } }
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+}
+
+/* контент всегда выше декораций */
+.site-header, main, .site-footer { position: relative; z-index: 1; }
+
+/* ---------- шапка ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(10, 10, 11, .88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header__inner { display: flex; align-items: center; gap: 24px; min-height: var(--header-h); }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  flex: none;
+}
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 30px; height: 30px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-gold);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+}
+.brand__name { font-weight: 600; letter-spacing: .16em; font-size: 15px; }
+
+.nav { margin-left: auto; }
+.nav__list { display: flex; gap: 26px; }
+.nav__list a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 15px;
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+}
+.nav__list a:hover { color: var(--ink); border-bottom-color: var(--accent); }
+@media (max-width: 860px) { .nav { display: none; } }
+
+/* Кнопку на телефоне не прячем — при скрытом меню это единственное
+   действие в шапке. Сжимаем текст, а не убираем сам путь к каталогу */
+.site-header__cta { flex: none; }
+@media (max-width: 860px) { .site-header__inner { justify-content: space-between; gap: 12px; } }
+@media (max-width: 400px) {
+  .site-header__cta { padding: 9px 12px; font-size: 13px; }
+  .brand__name { letter-spacing: .1em; }
+}
+
+/* ---------- кнопки ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 13px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .18s var(--ease), color .18s var(--ease),
+              border-color .18s var(--ease), transform .18s var(--ease);
+}
+.btn--gold { background: var(--accent); color: var(--on-gold); }
+.btn--gold:hover { background: var(--accent-hover); color: var(--on-gold); transform: translateY(-1px); }
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+.btn--ghost:hover { color: var(--ink); border-color: var(--accent); background: rgba(232, 180, 92, .08); }
+.btn--sm { min-height: 40px; padding: 9px 16px; font-size: 14px; }
+.btn--wide { width: 100%; }
+.btn__arrow { width: 16px; height: 16px; flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:hover { transform: none; }
+}
+
+/* ---------- метастроки ---------- */
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.meta-row--section { margin-bottom: 44px; }
+.meta {
+  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+@media (max-width: 720px) { .meta--center { display: none; } }
+
+/* ---------- первый экран ---------- */
+.hero { padding: 54px 0 76px; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 30px;
+  padding: 7px 15px 7px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.pill__dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+.hero__title {
+  margin-top: 26px;
+  font-size: clamp(3rem, 9.6vw, 8.6rem);
+  font-weight: 600;
+  line-height: .94;
+  letter-spacing: -.045em;
+  color: var(--ink);
+}
+.hero__line { display: block; }
+
+/* Эффект размытия: резкий слой гаснет вправо, размытый — проявляется.
+   Размытая копия только ДОБАВЛЯЕТ света поверх резкой, поэтому контраст
+   от неё растёт, а не падает — и резкий слой нигде не уходит ниже 72%
+   (это 12:1 на холсте, запас к AA почти трёхкратный). */
+.hero__line--blur { position: relative; color: var(--accent); }
+.hero__blurbase {
+  display: block;
+  -webkit-mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.72) 100%);
+          mask-image: linear-gradient(90deg, #000 30%, rgba(0,0,0,.72) 100%);
+}
+.hero__blurlayer {
+  position: absolute;
+  inset: 0;
+  filter: blur(clamp(9px, 1.5vw, 22px));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 20%, #000 76%);
+          mask-image: linear-gradient(90deg, rgba(0,0,0,0) 20%, #000 76%);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  margin-top: 38px;
+}
+@media (min-width: 1000px) {
+  .hero__grid { grid-template-columns: minmax(0, 1fr) 380px; align-items: center; }
+}
+
+.hero__lead { max-width: 46ch; font-size: clamp(1.02rem, 1.5vw, 1.2rem); color: var(--ink-soft); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+
+/* ---------- декоративная стопка карт ---------- */
+.deck { position: relative; height: 250px; }
+@media (max-width: 999px) { .deck { display: none; } }
+
+.deck__card {
+  position: absolute;
+  right: 0;
+  width: 320px;
+  height: 202px;
+  padding: 20px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+}
+/* Карты чуть разного тона — так стопка читается как стопка, а не как одна
+   карта с обводками. Никаких градиентов: только плоские матовые плашки */
+.deck__card--3 { top: 0;   transform: rotate(-7deg) translateX(-26px); background: #101012; }
+.deck__card--2 { top: 22px; transform: rotate(-2.5deg) translateX(-12px); background: #16161A; }
+.deck__card--1 {
+  top: 46px;
+  transform: rotate(1.5deg);
+  background: #1C1D21;
+  border-color: rgba(232, 180, 92, .45);
+}
+.deck__chip {
+  width: 34px; height: 26px;
+  border-radius: 5px;
+  background: #C9A45B;
+  border: 1px solid rgba(0, 0, 0, .35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+}
+.deck__label {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.deck__card--1 .deck__label { color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck__card { animation: float 8s var(--ease) infinite; }
+  .deck__card--2 { animation-delay: -2.6s; }
+  .deck__card--3 { animation-delay: -5.2s; }
+  .is-paused .deck__card { animation-play-state: paused; }
+}
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -7px; }
+}
+
+/* ---------- цифры ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1px;
+  margin-top: 60px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.stats li { background: var(--bg); padding: 24px 22px; }
+.stats__value {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: clamp(2rem, 3.4vw, 2.9rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -.03em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;  /* цифра не дёргается, пока крутится счётчик */
+}
+.stats__label { margin-top: 10px; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- бегущая строка ---------- */
+.ticker { border-block: 1px solid var(--line); background: var(--bg-alt); }
+.ticker__box { overflow: hidden; padding: 18px 0; }
+.ticker__track {
+  display: flex;
+  width: max-content;
+  gap: 46px;
+  animation: marquee 46s linear infinite;
+}
+/* Обе паузы (наведение и кнопка) ставят только paused и никогда running:
+   иначе увод мыши перезапускал бы ленту, остановленную кнопкой */
+.ticker__box.is-paused .ticker__track,
+.ticker__box:hover .ticker__track { animation-play-state: paused; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* При системном «меньше движения» лента не едет, а становится обычным
+   списком: иначе она превратилась бы в прокручиваемый контейнер без
+   tabindex, и часть названий стала бы недостижима с клавиатуры */
+@media (prefers-reduced-motion: reduce) {
+  .ticker__track { animation: none; flex-wrap: wrap; width: auto; gap: 20px 40px; }
+  .ticker__item[aria-hidden="true"] { display: none; }
+}
+.ticker__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 46px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 13px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.ticker__item::after {
+  content: '';
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .8;
+}
+.ticker__bar { display: flex; justify-content: flex-end; padding-top: 14px; }
+.ticker__toggle {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.ticker__toggle:hover { color: var(--ink); border-color: var(--accent); }
+
+/* ---------- секции ---------- */
+.section { padding: 92px 0; }
+.section--alt { background: var(--bg-alt); border-block: 1px solid var(--line); }
+.section__head { max-width: 720px; }
+.section__title { font-size: clamp(2rem, 4.4vw, 3.3rem); letter-spacing: -.035em; }
+.section__lead { margin-top: 18px; font-size: 1.05rem; color: var(--ink-soft); }
+.section__note { margin-top: 12px; font-size: .93rem; color: var(--ink-soft); }
+
+/* ---------- фильтры ---------- */
+.filters { margin-top: 40px; }
+.filters__row { display: flex; flex-wrap: wrap; gap: 10px; }
+.filter {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;   /* одинаковый во всех состояниях — иначе строка фильтров перекладывается на каждый клик */
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
+}
+.filter:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Выбранное состояние держится не только цветом: заливка + галочка.
+   Галочка нарисована рамками, а не символом «✓» — символ скринридер
+   читает вслух и портит имя кнопки. Место под неё зарезервировано
+   всегда, поэтому при переключении ничего не прыгает. */
+.filter::before {
+  content: '';
+  width: 6px; height: 10px;
+  margin: -3px 9px 0 0;
+  border: solid transparent;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  flex: none;
+}
+.filter[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-gold);
+}
+.filter[aria-pressed="true"]::before { border-color: currentColor; border-top-color: transparent; border-left-color: transparent; }
+.filters__count { margin-top: 18px; font-size: 14px; color: var(--ink-soft); }
+
+/* ---------- офферы ---------- */
+.offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.offer {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--surface);
+  transition: border-color .2s var(--ease), transform .2s var(--ease), background-color .2s var(--ease);
+}
+.offer:hover { border-color: rgba(232, 180, 92, .55); background: var(--surface-2); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .offer:hover { transform: none; } }
+
+.offer__top { display: flex; align-items: center; gap: 12px; }
+.offer__logo {
+  display: grid;
+  place-items: center;
+  width: 42px; height: 42px;
+  flex: none;
+  border-radius: 9px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: .02em;
+  line-height: 1;
+}
+.offer__partner { font-size: 15px; font-weight: 600; color: var(--ink); }
+.offer__cat {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.offer__title { margin-top: 20px; font-size: 1.28rem; letter-spacing: -.02em; }
+.offer__bonus {
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.offer__list { margin-top: 16px; display: grid; gap: 8px; }
+.offer__list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+.offer__list li::before {
+  content: '';
+  position: absolute;
+  left: 0; top: .62em;
+  width: 7px; height: 1px;
+  background: var(--line-strong);
+}
+.offer__ad {
+  margin-top: 14px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.offer__cta { margin-top: auto; padding-top: 22px; }
+.offer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 11px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background-color .18s var(--ease), color .18s var(--ease), border-color .18s var(--ease);
+}
+.offer__link:hover { background: var(--accent); border-color: var(--accent); color: var(--on-gold); }
+/* Мышь на кнопке и фокус с клавиатуры одновременно: кнопка уже золотая,
+   и золотое кольцо на ней стало бы невидимым — переключаем на белое */
+.offer__link:hover:focus-visible { outline-color: var(--ink); box-shadow: 0 0 0 2px var(--on-gold); }
+.offers__empty { grid-column: 1 / -1; padding: 40px 0; color: var(--ink-soft); }
+
+/* ---------- шаги ---------- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.step { background: var(--bg-alt); padding: 30px 26px 34px; }
+.step__num {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 13px;
+  letter-spacing: .12em;
+  color: var(--accent);
+}
+.step__title { margin-top: 18px; font-size: 1.22rem; }
+.step__text { margin-top: 12px; font-size: 15px; color: var(--ink-soft); }
+
+/* ---------- карточки принципов ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.card {
+  padding: 30px 26px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.card__title { font-size: 1.22rem; }
+.card__text { margin-top: 14px; font-size: 15px; color: var(--ink-soft); }
+
+/* ---------- вопросы ---------- */
+.faq { border-top: 1px solid var(--line-2); }
+.faq__item { border-bottom: 1px solid var(--line-2); }
+.faq__q {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 24px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.08rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.faq__q:hover { color: var(--accent); }
+.faq__icon {
+  position: relative;
+  width: 16px; height: 16px;
+  flex: none;
+}
+.faq__icon::before, .faq__icon::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 7px;
+  width: 16px; height: 2px;
+  background: var(--accent);
+  transition: transform .2s var(--ease);
+}
+.faq__icon::after { transform: rotate(90deg); }
+.faq__q[aria-expanded="true"] .faq__icon::after { transform: rotate(0deg); }
+.faq__a { padding-bottom: 26px; max-width: 68ch; color: var(--ink-soft); }
+
+/* ---------- форма ---------- */
+.form { margin-top: 40px; display: grid; gap: 22px; }
+.field { display: grid; gap: 8px; }
+.field__label { font-size: 15px; font-weight: 500; }
+.field__optional { color: var(--ink-soft); font-weight: 400; }
+.field__input {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* меньше — и iOS зумит страницу при фокусе */
+}
+.field__input:hover { border-color: var(--ink-soft); }
+.field__input::placeholder { color: var(--ink-soft); }
+.field__input--area { resize: vertical; min-height: 120px; }
+.field__input--select {
+  appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23A8A49C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 16px;
+}
+/* option рисует система: на тёмном фоне без явных цветов часть браузеров
+   даёт светлый текст на светлом фоне */
+.field__input--select option { background: var(--surface); color: var(--ink); }
+/* Ширина рамки не меняется — только цвет: иначе при ошибке вся вёрстка
+   вздрагивает на пиксель */
+.field__input[aria-invalid="true"] { border-color: var(--error); }
+
+.field__hint { font-size: 13.5px; color: var(--ink-soft); }
+
+/* Ошибка не только красная: перед текстом треугольник. Он нарисован
+   рамками, а не символом «⚠» — символ скринридер читает вслух */
+.field__error { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; color: var(--error); }
+.field__error::before {
+  content: '';
+  width: 0; height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 9px solid currentColor;
+  flex: none;
+  transform: translateY(1px);
+}
+
+.field--check {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 12px;
+}
+/* 24×24 — минимальный размер цели по SC 2.5.8 */
+.field__check { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+.field__checklabel { font-size: 15px; color: var(--ink-soft); }
+.field--check .field__error { grid-column: 1 / -1; }
+
+.form__summary {
+  padding: 18px 20px;
+  border: 1px solid var(--error);
+  border-radius: var(--radius);
+  background: rgba(255, 143, 122, .08);
+}
+.form__summary-title { font-weight: 600; }
+.form__summary ul { margin-top: 10px; display: grid; gap: 6px; }
+.form__summary a { color: var(--error); }
+
+/* Автозаполнение в Chrome красит поле своим светлым фоном. Без
+   -webkit-text-fill-color текст остаётся почти чёрным на почти чёрном */
+.field__input:-webkit-autofill,
+.field__input:-webkit-autofill:hover,
+.field__input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: inset 0 0 0 1000px var(--surface);
+  caret-color: var(--ink);
+}
+
+.form__success {
+  padding: 18px 20px;
+  border: 1px solid rgba(232, 180, 92, .5);
+  border-radius: var(--radius);
+  background: rgba(232, 180, 92, .08);
+  font-size: 15px;
+}
+
+/* ---------- подвал ---------- */
+.site-footer { padding: 60px 0 70px; border-top: 1px solid var(--line); background: var(--bg-alt); }
+.site-footer__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--line);
+}
+.site-footer__nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+/* padding, а не голая строка: без него высота цели 19px — ниже порога 24×24 */
+.site-footer__nav a {
+  display: inline-block;
+  padding: 6px 0;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 15px;
+}
+.site-footer__nav a:hover { color: var(--accent); }
+.site-footer__disclaimer {
+  margin-top: 30px;
+  max-width: 78ch;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+.site-footer__legal {
+  margin-top: 26px;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--ink-soft);
+}
+
+/* ---------- появление при скролле ---------- */
+/* Класс js-reveal ставит скрипт: без него блоки видны всегда */
+.js-reveal .reveal { opacity: 0; transform: translateY(14px); }
+.js-reveal .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition: opacity .5s var(--ease), transform .5s var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- режим высокой контрастности ---------- */
+/* Маску и размытие система сама не отключает — снимаем вручную,
+   иначе половина заголовка останется в затухании */
+@media (forced-colors: active) {
+  .grain, .grid-lines, .deck { display: none; }
+  .btn, .filter, .offer, .card, .field__input, .ticker__toggle, .offer__link, .stats li {
+    border: 1px solid ButtonBorder;
+  }
+  .btn--gold { border-width: 2px; }
+  .filter[aria-pressed="true"] { background: Highlight; color: HighlightText; }
+  .hero__blurlayer { display: none; }
+  .hero__blurbase { -webkit-mask-image: none; mask-image: none; }
+  .field__input--select { appearance: auto; background-image: none; padding-right: 15px; }
+}
+
+/* ---------- усиленный контраст и меньше прозрачности ---------- */
+@media (prefers-contrast: more) {
+  :root { --line: rgba(242, 240, 236, .28); --line-2: rgba(242, 240, 236, .38); --ink-soft: #C9C5BD; }
+  .site-header { background: var(--bg); backdrop-filter: none; }
+  .hero__blurlayer { display: none; }
+  .hero__blurbase { -webkit-mask-image: none; mask-image: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header { background: var(--bg); backdrop-filter: none; }
+  .grain { display: none; }
+}
