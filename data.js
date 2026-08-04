@@ -3,20 +3,31 @@
    ЭТО ЕДИНСТВЕННЫЙ ФАЙЛ, КОТОРЫЙ НУЖНО ПРАВИТЬ ПОД СЕБЯ.
 
    Что здесь меняется:
-     1. CONTACT_TELEGRAM — ваш телеграм, туда уходят заявки с формы;
-     2. url у офферов      — ваши партнёрские ссылки;
-     3. WORK_SINCE / STATS — цифры в шапке.
+     1. url у офферов  — партнёрские ссылки. Сейчас в каталоге ровно те
+        15 офферов, что вы прислали: 9 займов МФО и 6 дебетовых карт, у всех
+        боевая ссылка ppdu. Плашка «Реклама. erid: …» печатается из самой
+        ссылки автоматически — вписывать её руками не нужно;
+     2. WORK_SINCE     — год начала работы, из него считается стаж;
+     3. цифры в офферах — сумма, срок, ставка.
 
-   Про тексты в карточках: ставок, лимитов и сроков здесь намеренно нет.
-   Писать их «на глаз» нельзя — это недостоверная реклама, и первый же
-   недовольный клиент идёт жаловаться не в банк, а к вам. Как только партнёрка
-   пришлёт реальное условие — впишите его в note, оно встанет золотой строкой:
-       note: 'Первый займ 0%'
+   Новый оффер добавляется одной строкой по образцу ниже. Появится категория
+   кредитных карт — верните её в CATEGORIES и SPEC_ORDER, разметка и фильтры
+   подхватят сами.
+
+   !!! ВАЖНО ПРО ЦИФРЫ !!!
+   Суммы, сроки, ставки и грейс-периоды ниже заполнены ТИПОВЫМИ значениями,
+   которые партнёры показывают в своей рекламе. Перед запуском сверьте каждую
+   строку с личным кабинетом партнёрки: тарифы меняются, а цифра на витрине,
+   не совпавшая с реальной, — это недостоверная реклама, и жаловаться придут
+   не в банк, а к вам. Не уверены в цифре — поставьте пустую строку '',
+   строка просто не отрисуется, карточка останется целой.
    ========================================================================= */
 
-/* Телеграм для заявок. Форма НЕ имитирует отправку: она собирает готовое
-   сообщение и открывает этот чат — поэтому сервер не нужен вообще. */
-const CONTACT_TELEGRAM = 'https://t.me/limit_offers';
+/* Телеграм для заявок. Сейчас на странице формы нет — у всех офферов боевая
+   партнёрская ссылка, и посредник между человеком и банком не нужен. Захотите
+   собирать заявки на подбор — впишите сюда свой телеграм и верните секцию
+   с формой: скрипт формы (initForm) на месте и включится сам. */
+const CONTACT_TELEGRAM = '';
 
 /* Год начала работы — из него считается стаж в шапке и в подвале. */
 const WORK_SINCE = 2025;
@@ -24,72 +35,126 @@ const WORK_SINCE = 2025;
 /* Категории. cta — текст кнопки на карточке: одинаковое «Перейти» на всех
    карточках делает список ссылок в скринридере нечитаемым. */
 const CATEGORIES = [
-  { id: 'all',    label: 'Все предложения', cta: 'Оформить' },
-  { id: 'loans',  label: 'Займы',           cta: 'Получить деньги' },
-  { id: 'debit',  label: 'Дебетовые карты', cta: 'Заказать карту' },
-  { id: 'credit', label: 'Кредитные карты', cta: 'Оформить карту' }
+  { id: 'all',    label: 'Все предложения', short: 'Все',              cta: 'Оформить' },
+  { id: 'loans',  label: 'Займы МФО',       short: 'Займы',            cta: 'Получить деньги' },
+  { id: 'debit',  label: 'Дебетовые карты', short: 'Дебетовые карты',  cta: 'Заказать карту' }
 ];
 
-/* Нейтральные факты, верные для всей категории. Перекрываются полем bullets
-   у конкретного оффера. */
-const DEFAULTS = {
-  loans: {
-    bullets: ['Заявка с телефона', 'Без визита в офис', 'Ставка и ПСК — на сайте кредитора']
-  },
-  debit: {
-    bullets: ['Оформление онлайн', 'Доставка курьером или офис банка', 'Тарифы — на сайте банка']
-  },
-  credit: {
-    bullets: ['Заявка онлайн', 'Решение банка по анкете', 'Ставка и лимит — на сайте банка']
-  }
+/* Подписи к строкам характеристик. Ключи совпадают с полями оффера. */
+const SPEC_LABELS = {
+  sum:   'Сумма',
+  term:  'Срок',
+  rate:  'Ставка',
+  grace: 'Без процентов',
+  cash:  'Кэшбэк',
+  serv:  'Обслуживание',
+  age:   'Возраст',
+  time:  'Решение'
+};
+
+/* Какие строки и в каком порядке показывать у каждой категории. */
+const SPEC_ORDER = {
+  loans:  ['sum', 'term', 'rate', 'time'],
+  debit:  ['cash', 'serv', 'time']
 };
 
 /* -------------------------------------------------------------------------
    ОФФЕРЫ
-   url: '' — ссылки ещё нет. Карточка всё равно показывается, но кнопка ведёт
-   не в пустоту, а на форму подбора внизу страницы. Вставили ссылку — кнопка
-   сама стала партнёрской, ничего больше править не нужно.
-   tone — цвет плашки с инициалами, чисто оформление.
+
+   url    — партнёрская ссылка. Пустая строка — карточка всё равно покажется,
+            но кнопка уведёт в блок подбора вместо партнёра, так что оффер без
+            ссылки лучше просто не добавлять.
+   logo   — имя файла в папке logos/ без расширения. Нет файла — на его месте
+            встанет плашка с инициалами в фирменном цвете, вёрстка не поедет.
+   tone   — фирменный цвет, идёт в подложку логотипа и в плашку с инициалами.
+   tag    — короткая плашка-хук на карточке. Не больше двух-трёх слов.
+   sumMax / termMax — ЧИСЛА для калькулятора подбора (рубли и дни).
+            Их видно не бывает, они только считают. У карт termMax не нужен.
    ------------------------------------------------------------------------- */
 const OFFERS = [
   /* ---------------------------- ЗАЙМЫ / МФО ---------------------------- */
-  { cat: 'loans', partner: 'Займер',        title: 'Займ на карту',        url: '', tone: '#E4322B' },
-  { cat: 'loans', partner: 'MoneyMan',      title: 'Займ на карту',        url: '', tone: '#00A05A' },
-  { cat: 'loans', partner: 'Вэббанкир',     title: 'Займ на карту',        url: '', tone: '#E30613' },
-  { cat: 'loans', partner: 'Быстроденьги',  title: 'Займ на карту',        url: '', tone: '#F58220' },
-  { cat: 'loans', partner: 'Турбозайм',     title: 'Займ на карту',        url: '', tone: '#7B3FF2' },
-  { cat: 'loans', partner: 'Миг.Кредит',    title: 'Займ на карту',        url: '', tone: '#E4002B' },
-  { cat: 'loans', partner: 'Лайм-Займ',     title: 'Займ на карту',        url: '', tone: '#8DC63F' },
-  { cat: 'loans', partner: 'Деньги Сразу',  title: 'Займ наличными',       url: '', tone: '#0072BC' },
-  { cat: 'loans', partner: 'До Зарплаты',   title: 'Займ на карту',        url: '', tone: '#F7941E' },
-  { cat: 'loans', partner: 'Платиза',       title: 'Займ на карту',        url: '', tone: '#00AEEF' },
-  { cat: 'loans', partner: 'СМС Финанс',    title: 'Займ на карту',        url: '', tone: '#1B75BB' },
-  { cat: 'loans', partner: 'Екапуста',      title: 'Займ на карту',        url: '', tone: '#6ABF4B' },
+
+  { cat: 'loans', partner: 'Простой вопрос', title: 'Займ на карту', logo: 'prostoyvopros', tone: '#2F6FE4',
+    tag: 'Долгий срок', url: 'https://trk.ppdu.ru/click/KoteJJLE?erid=2SDnjckDMpf',
+    sum: 'до 100 000 ₽', term: 'до 364 дней', rate: 'до 0,8% в день', time: 'за 10 минут',
+    sumMax: 100000, termMax: 364 },
+
+  { cat: 'loans', partner: 'Деньги на дом', title: 'Займ на карту', logo: 'denginadom', tone: '#D64A2B',
+    tag: 'Без визита в офис', url: 'https://trk.ppdu.ru/click/qKQNgkOT?erid=2SDnjcx6GXD',
+    sum: 'до 30 000 ₽', term: 'до 24 недель', rate: 'до 0,8% в день', time: 'в день обращения',
+    sumMax: 30000, termMax: 168 },
+
+  { cat: 'loans', partner: 'Max Credit', title: 'Займ на карту', logo: 'maxcredit', tone: '#16A34A',
+    tag: 'Быстрое решение', url: 'https://trk.ppdu.ru/click/XtUcqp4q?erid=2SDnjcT1SY3',
+    sum: 'до 30 000 ₽', term: 'до 30 дней', rate: 'до 0,8% в день', time: 'за 15 минут',
+    sumMax: 30000, termMax: 30 },
+
+  { cat: 'loans', partner: 'Быстроденьги', title: 'Займ на карту', logo: 'bistrodengi', tone: '#F58220',
+    tag: '', url: 'https://trk.ppdu.ru/click/4P1Krql8?erid=2SDnjcrSm9t',
+    sum: 'до 100 000 ₽', term: 'до 168 дней', rate: 'от 0%', time: 'за 10 минут',
+    sumMax: 100000, termMax: 168 },
+
+  { cat: 'loans', partner: 'MoneyMan', title: 'Займ на карту', logo: 'moneyman', tone: '#00A05A',
+    tag: 'Длинный срок', url: 'https://trk.ppdu.ru/click/TdGq1LH3?erid=2SDnjdTrs6M',
+    sum: 'до 100 000 ₽', term: 'до 126 дней', rate: 'от 0%', time: 'за 5 минут',
+    sumMax: 100000, termMax: 126 },
+
+  { cat: 'loans', partner: 'СМС Финанс', title: 'Займ на карту', logo: 'smsfinance', tone: '#1B75BB',
+    tag: '', url: 'https://trk.ppdu.ru/click/osUYz3c0?erid=2SDnjesdHkq',
+    sum: 'до 30 000 ₽', term: 'до 30 дней', rate: 'до 0,8% в день', time: 'за 10 минут',
+    sumMax: 30000, termMax: 30 },
+
+  { cat: 'loans', partner: 'Небус', title: 'Займ на карту', logo: 'nebus', tone: '#5A4FCF',
+    tag: 'Платежи по неделям', url: 'https://trk.ppdu.ru/click/YpPODbmm?erid=2SDnjdb34Cr',
+    sum: 'до 100 000 ₽', term: 'до 25 недель', rate: 'до 0,8% в день', time: 'за 10 минут',
+    sumMax: 100000, termMax: 175 },
+
+  { cat: 'loans', partner: 'Финмолл', title: 'Займ на карту', logo: 'finmoll', tone: '#F07C22',
+    tag: 'Крупная сумма', url: 'https://trk.ppdu.ru/click/FkN3NUAj?erid=2SDnjd4YnrC',
+    sum: 'до 100 000 ₽', term: 'до 52 недель', rate: 'от 178% годовых', time: 'за 15 минут',
+    sumMax: 100000, termMax: 364 },
+
+  { cat: 'loans', partner: 'ЛигаМФО', title: 'Займ на карту и наличными', logo: 'ligamfo', tone: '#C8102E',
+    tag: 'Наличными в офисе', url: 'https://trk.ppdu.ru/click/Jdjmamfz?erid=2SDnjcLiT52',
+    sum: 'до 60 000 ₽', term: 'до 9 месяцев', rate: 'до 0,8% в день', time: 'за 15 минут',
+    sumMax: 60000, termMax: 270 },
 
   /* -------------------------- ДЕБЕТОВЫЕ КАРТЫ -------------------------- */
-  { cat: 'debit', partner: 'Т-Банк',        title: 'Карта Black',          url: '', tone: '#FFDD2D' },
-  { cat: 'debit', partner: 'OZON Банк',     title: 'OZON Карта',           url: '', tone: '#005BFF' },
-  { cat: 'debit', partner: 'Альфа-Банк',    title: 'Альфа-Карта',          url: '', tone: '#EF3124' },
-  { cat: 'debit', partner: 'ВТБ',           title: 'Дебетовая карта МИР',  url: '', tone: '#0A2896' },
-  { cat: 'debit', partner: 'ОТП Банк',      title: 'ОТП Карта',            url: '', tone: '#52AE30' },
-  { cat: 'debit', partner: 'УБРиР',         title: 'Карта «Моя Жизнь»',    url: '', tone: '#C4161C' },
-  { cat: 'debit', partner: 'Совкомбанк',    title: 'Карта «Халва»',        url: '', tone: '#1C4EA1' },
-  { cat: 'debit', partner: 'Фора-Банк',     title: 'Карта «Всё включено»', url: '', tone: '#8E6BB5' },
+  { cat: 'debit', partner: 'Т-Банк', title: 'Карта Black', logo: 'tbank', tone: '#FFDD2D',
+    tag: 'Кэшбэк в категориях', url: 'https://trk.ppdu.ru/click/MVIeBsSA?erid=Kra23xCCG',
+    cash: 'до 30%', serv: '0 ₽ при условии банка', time: 'доставка курьером',
+    sumMax: 0, termMax: 0 },
 
-  /* -------------------------- КРЕДИТНЫЕ КАРТЫ -------------------------- */
-  { cat: 'credit', partner: 'Т-Банк',              title: 'Кредитная карта Platinum', url: '', tone: '#FFDD2D' },
-  { cat: 'credit', partner: 'Альфа-Банк',          title: 'Кредитная карта',          url: '', tone: '#EF3124' },
-  { cat: 'credit', partner: 'ВТБ',                 title: 'Карта возможностей',       url: '', tone: '#0A2896' },
-  { cat: 'credit', partner: 'Газпромбанк',         title: 'Кредитная карта',          url: '', tone: '#005DAA' },
-  { cat: 'credit', partner: 'ОТП Банк',            title: 'Карта «120 дней без %»',   url: '', tone: '#52AE30' },
-  { cat: 'credit', partner: 'АК Барс Банк',        title: 'Карта «115 дней без %»',   url: '', tone: '#00954F' },
-  { cat: 'credit', partner: 'Кредит Европа Банк',  title: 'Карта URBAN CARD',         url: '', tone: '#0056A4' },
-  { cat: 'credit', partner: 'Ренессанс Банк',      title: 'Кредитная карта',          url: '', tone: '#E4002B' },
-  { cat: 'credit', partner: 'Зенит Банк',          title: 'Кредитная карта',          url: '', tone: '#6E7B8B' }
+  { cat: 'debit', partner: 'УБРиР', title: 'Карта «My Life»', logo: 'ubrr', tone: '#C4161C',
+    tag: 'Кэшбэк онлайн', url: 'https://trk.ppdu.ru/click/TzoM0Y40?erid=2SDnjdsbvtS',
+    cash: 'до 10% в категориях', serv: '0 ₽ при условии банка', time: 'доставка курьером',
+    sumMax: 0, termMax: 0 },
+
+  { cat: 'debit', partner: 'ОТП Банк', title: 'ОТП Карта', logo: 'otp', tone: '#52AE30',
+    tag: '', url: 'https://trk.ppdu.ru/click/eMrcIZzh?erid=2SDnjeiRuUn',
+    cash: 'до 15% в категориях', serv: '0 ₽', time: 'доставка курьером',
+    sumMax: 0, termMax: 0 },
+
+  { cat: 'debit', partner: 'АК Барс Банк', title: 'Дебетовая карта', logo: 'akbars', tone: '#00954F',
+    tag: '', url: 'https://trk.ppdu.ru/click/vDKV89Cq?erid=2SDnjdG7KhL',
+    cash: 'до 10% в категориях', serv: '0 ₽ при условии банка', time: 'доставка курьером',
+    sumMax: 0, termMax: 0 },
+
+  /* Логотипа нет: домен банка не отдаёт иконку. Плашка рисуется инициалами
+     на фирменном зелёном, цвет подобран так, чтобы буква на нём читалась. */
+  { cat: 'debit', partner: 'Россельхозбанк', title: 'Дебетовая карта', logo: '', tone: '#12833B',
+    tag: '', url: 'https://trk.ppdu.ru/click/DtinAPn5?erid=2SDnjf3YxGr',
+    cash: 'до 10% в категориях', serv: '0 ₽ при условии банка', time: 'доставка курьером',
+    sumMax: 0, termMax: 0 },
+
+  { cat: 'debit', partner: 'Фора-Банк', title: 'Карта «Всё включено»', logo: 'forabank', tone: '#8261A8',
+    tag: '', url: 'https://trk.ppdu.ru/click/6pq4sZsn?erid=2SDnjeLQiFt',
+    cash: 'до 10% в категориях', serv: '0 ₽ при условии банка', time: 'доставка курьером',
+    sumMax: 0, termMax: 0 }
 ];
 
-/* Цифры в шапке. Первые три считаются от каталога и от WORK_SINCE — руками
-   их править не нужно. label из трёх форм склоняется по числу. */
+/* Цифры в шапке. Считаются от каталога и от WORK_SINCE — руками их править
+   не нужно. label из трёх форм склоняется по числу. */
 const STATS = [
   { value: Math.max(1, new Date().getFullYear() - WORK_SINCE), suffix: '',
     label: ['год на этом рынке', 'года на этом рынке', 'лет на этом рынке'] },
@@ -101,5 +166,8 @@ const STATS = [
 ];
 
 /* Бегущая строка партнёров — без повторов, порядок как в каталоге. */
-const TICKER = OFFERS.map(function (o) { return o.partner; })
-  .filter(function (v, i, a) { return a.indexOf(v) === i; });
+const TICKER = OFFERS.filter(function (o, i, a) {
+  return a.findIndex(function (x) { return x.partner === o.partner; }) === i;
+}).map(function (o) {
+  return { partner: o.partner, logo: o.logo, tone: o.tone };
+});

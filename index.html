@@ -3,12 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ЛИМИТ — займы, дебетовые и кредитные карты в одной подборке</title>
-<meta name="description" content="Подборка предложений банков и МФО: займы на карту, дебетовые и кредитные карты. Оформление онлайн на сайте партнёра, без комиссии для вас.">
+<title>ЛИМИТ — займы МФО и дебетовые карты банков в одной подборке</title>
+<meta name="description" content="Подборка предложений банков и МФО: займы на карту и дебетовые карты с кэшбэком. Подбор по сумме и сроку, оформление онлайн на сайте партнёра, без комиссии для вас.">
 <meta name="theme-color" content="#0A0A0B">
-<!-- Страница закрыта от поисковиков, пока в data.js стоят пустые партнёрские
-     ссылки и нет маркировки рекламы (erid). Вставили ссылки — удалите строку. -->
-<meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230A0A0B'/%3E%3Cpath d='M11 8v16h11' fill='none' stroke='%23E8B45C' stroke-width='3'/%3E%3C/svg%3E">
@@ -29,7 +26,8 @@
     </a>
 
     <nav class="nav" aria-label="Основная навигация">
-      <ul class="nav__list">
+      <ul class="nav__list" role="list">
+        <li><a href="#pick">Подбор</a></li>
         <li><a href="#offers">Каталог</a></li>
         <li><a href="#how">Как это работает</a></li>
         <li><a href="#faq">Вопросы</a></li>
@@ -37,7 +35,7 @@
     </nav>
 
     <a class="btn btn--gold btn--sm site-header__cta" href="#offers">
-      К подборке
+      К каталогу
       <svg class="btn__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
   </div>
@@ -50,7 +48,7 @@
     <div class="shell">
       <p class="meta-row">
         <span class="meta">01 / Витрина</span>
-        <span class="meta meta--center">Займы · Дебетовые карты · Кредитные карты</span>
+        <span class="meta meta--center">Займы МФО · Дебетовые карты</span>
         <span class="meta" id="meta-year">2026</span>
       </p>
 
@@ -72,23 +70,23 @@
       <div class="hero__grid">
         <div class="hero__col">
           <p class="hero__lead">
-            Собрал в одном месте то, что реально одобряют: займы МФО,
-            дебетовые и кредитные карты банков. Заявка — с телефона,
-            оформление — на сайте партнёра.
+            Собрал в одном месте то, что реально одобряют: займы МФО
+            и дебетовые карты банков с кэшбэком. Скажите сумму и срок —
+            подборка сама оставит подходящее.
           </p>
 
           <div class="hero__actions">
-            <a class="btn btn--gold" href="#offers">
-              Смотреть подборку
+            <a class="btn btn--gold" href="#pick">
+              Подобрать за 15 секунд
               <svg class="btn__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
-            <a class="btn btn--ghost" href="#lead">Подобрать под меня</a>
+            <a class="btn btn--ghost" href="#offers">Весь каталог</a>
           </div>
         </div>
 
         <!-- Декорация: стопка карт. Смысла не несёт, от скринридера скрыта -->
         <div class="deck" aria-hidden="true">
-          <div class="deck__card deck__card--3"><span class="deck__chip"></span><span class="deck__label">Кредитная</span></div>
+          <div class="deck__card deck__card--3"><span class="deck__chip"></span><span class="deck__label">Кэшбэк</span></div>
           <div class="deck__card deck__card--2"><span class="deck__chip"></span><span class="deck__label">Дебетовая</span></div>
           <div class="deck__card deck__card--1"><span class="deck__chip"></span><span class="deck__label">Займ на карту</span></div>
         </div>
@@ -114,29 +112,125 @@
     </div>
   </section>
 
-  <!-- ================= КАТАЛОГ ================= -->
-  <section class="section" id="offers" aria-labelledby="offers-title" tabindex="-1">
+  <!-- ================= ПОДБОР ПО СУММЕ И СРОКУ ================= -->
+  <section class="section section--alt" id="pick" aria-labelledby="pick-title" tabindex="-1">
     <div class="shell">
       <p class="meta-row meta-row--section">
-        <span class="meta">02 / Каталог</span>
+        <span class="meta">02 / Подбор</span>
+        <span class="meta">Без анкет и звонков</span>
+      </p>
+
+      <div class="section__head">
+        <h2 class="section__title" id="pick-title">Сколько нужно и на сколько</h2>
+        <p class="section__lead">
+          Два ползунка — и в каталоге останутся только те займы, где такая
+          сумма и такой срок в принципе бывают.
+        </p>
+      </div>
+
+      <div class="calc">
+        <div class="calc__controls">
+          <div class="calc__field">
+            <label class="calc__label" for="calc-sum">Сумма, рублей</label>
+            <!-- span, а не output: у output неявная role="status", то есть это
+                 живой регион, который пришлось бы глушить и который менялся бы
+                 на каждый шаг ползунка. Единицы измерения скринридер получает
+                 из aria-valuetext на самом ползунке. -->
+            <span class="calc__out" id="calc-sum-out" aria-hidden="true">30 000 ₽</span>
+            <input class="calc__range" type="range" id="calc-sum"
+                   min="3000" max="100000" step="1000" value="30000">
+            <p class="calc__scale" aria-hidden="true"><span>3 000 ₽</span><span>100 000 ₽</span></p>
+          </div>
+
+          <div class="calc__field">
+            <label class="calc__label" for="calc-term">Срок, дней</label>
+            <span class="calc__out" id="calc-term-out" aria-hidden="true">30 дней</span>
+            <!-- Шаг обязан достигать max, а популярные 30 дней — попадать
+                 в сетку значений: 5, 10, … 30, … 180 -->
+            <input class="calc__range" type="range" id="calc-term"
+                   min="5" max="180" step="5" value="30">
+            <p class="calc__scale" aria-hidden="true"><span>5 дней</span><span>180 дней</span></p>
+          </div>
+        </div>
+
+        <div class="calc__panel">
+          <!-- Один живой регион на весь блок, вся фраза целиком (aria-atomic).
+               В разметке числа НЕТ намеренно: любое зашитое здесь количество
+               устаревает в тот день, когда в data.js добавили оффер, и без JS
+               страница показывала бы недостоверную цифру. Скрипт вписывает
+               фразу синхронно на первой отрисовке, до load, — регион в этот
+               момент ещё никто не слушает, лишней речи не будет. -->
+          <p class="calc__result" id="calc-result" role="status" aria-atomic="true">Двигайте ползунки — здесь появится, сколько предложений подходит.</p>
+          <p class="calc__hint" id="calc-hint">
+            Максимальная ставка по закону — 0,8% в день. Переплата за 30 дней
+            с суммы 30 000 ₽ в худшем случае — около 7 200 ₽. У первого займа
+            у многих МФО ставка 0%: точную цифру покажет кредитор до подписания.
+          </p>
+          <p class="calc__cta">
+            <button class="btn btn--gold" type="button" id="calc-apply" aria-describedby="calc-result">
+              Показать подходящие
+              <svg class="btn__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= КАТАЛОГ ================= -->
+  <!-- aria-describedby на счётчик: когда фокус приезжает сюда после подбора,
+       человек слышит не только название секции, но и сколько всего осталось -->
+  <section class="section" id="offers" aria-labelledby="offers-title"
+           aria-describedby="offers-count" tabindex="-1">
+    <div class="shell">
+      <p class="meta-row meta-row--section">
+        <span class="meta">03 / Каталог</span>
         <span class="meta">Обновляется еженедельно</span>
       </p>
 
       <div class="section__head">
         <h2 class="section__title" id="offers-title">Что можно оформить</h2>
+        <!-- Часть офферов уже с партнёрскими ссылками: такая карточка ведёт
+             на сайт банка или МФО. У кого url в data.js ещё пустой — кнопка
+             ведёт на форму подбора внизу страницы. Формулировка ниже покрывает
+             оба случая, править её при добавлении ссылок не нужно. -->
         <p class="section__lead">
-          Каждая карточка ведёт на официальный сайт банка или МФО.
-          Я ничего не продаю и не беру с вас комиссию. Финансовые услуги — 18+.
+          Кнопка ведёт на официальный сайт банка или МФО, а где предложение
+          ещё подключается — на форму подбора внизу страницы. Я ничего
+          не продаю и не беру с вас комиссию. Финансовые услуги — 18+.
         </p>
       </div>
 
       <div class="filters">
         <h3 class="visually-hidden" id="filters-title">Фильтр по категориям</h3>
         <div class="filters__row" role="group" aria-labelledby="filters-title" id="filters"><!-- из data.js --></div>
+
+        <div class="tools">
+          <div class="tools__field">
+            <label class="tools__label" for="search">Поиск по банку или продукту</label>
+            <input class="tools__input" type="search" id="search" name="search"
+                   autocomplete="off" placeholder="Например: Т-Банк">
+          </div>
+
+          <div class="tools__field tools__field--sort">
+            <label class="tools__label" for="sort">Сортировка</label>
+            <select class="tools__input tools__input--select" id="sort" name="sort">
+              <option value="default">Как в каталоге</option>
+              <option value="sum">Сначала большая сумма</option>
+              <option value="term">Сначала длинный срок</option>
+              <option value="name">По названию банка</option>
+            </select>
+          </div>
+
+          <p class="tools__reset">
+            <button class="tools__clear" type="button" id="reset" hidden>Сбросить поиск и подбор</button>
+          </p>
+        </div>
+
         <!-- role стоит в разметке, а не вешается скриптом: живой регион,
              добавленный после загрузки, в WebKit может не зарегистрироваться.
              Стартовое значение глушим через aria-busy. -->
-        <p class="filters__count" id="offers-count" role="status" aria-busy="true"></p>
+        <p class="filters__count" id="offers-count" role="status" aria-atomic="true" aria-busy="true"></p>
       </div>
 
       <ul class="offers" id="offers-grid" role="list"><!-- из data.js --></ul>
@@ -147,7 +241,7 @@
   <section class="section section--alt" id="how" aria-labelledby="how-title" tabindex="-1">
     <div class="shell">
       <p class="meta-row meta-row--section">
-        <span class="meta">03 / Процесс</span>
+        <span class="meta">04 / Процесс</span>
         <span class="meta">4 шага</span>
       </p>
 
@@ -160,12 +254,12 @@
         <li class="step reveal">
           <p class="step__num" aria-hidden="true">01</p>
           <h3 class="step__title">Выбираете продукт</h3>
-          <p class="step__text">Займ, дебетовая или кредитная карта — фильтр сверху сузит список до нужного.</p>
+          <p class="step__text">Займ или дебетовая карта — фильтр и подбор сузят список до нужного.</p>
         </li>
         <li class="step reveal">
           <p class="step__num" aria-hidden="true">02</p>
           <h3 class="step__title">Сравниваете условия</h3>
-          <p class="step__text">Всё собрано в одном списке — не нужно открывать десять сайтов подряд.</p>
+          <p class="step__text">Сумма, срок и ставка стоят прямо на карточке — не нужно открывать десять сайтов подряд.</p>
         </li>
         <li class="step reveal">
           <p class="step__num" aria-hidden="true">03</p>
@@ -181,97 +275,50 @@
     </div>
   </section>
 
-  <!-- ================= ПОДБОР / ЗАЯВКА ================= -->
-  <section class="section" id="lead" aria-labelledby="lead-title" tabindex="-1">
-    <div class="shell shell--narrow">
+  <!-- ================= КОМУ ОДОБРЯЮТ ================= -->
+  <section class="section" id="who" aria-labelledby="who-title">
+    <div class="shell">
       <p class="meta-row meta-row--section">
-        <span class="meta">04 / Подбор</span>
-        <span class="meta">Ответ в течение дня</span>
+        <span class="meta">05 / Одобрение</span>
+        <span class="meta">Скоринг у всех разный</span>
       </p>
 
       <div class="section__head">
-        <h2 class="section__title" id="lead-title">Не нашли подходящее — подберу</h2>
+        <h2 class="section__title" id="who-title">Кому чаще всего одобряют</h2>
         <p class="section__lead">
-          Напишите, что нужно: деньги до зарплаты, карта под кэшбэк или длинный
-          беспроцентный период. Отвечу в телеграме и пришлю два-три варианта.
-        </p>
-        <p class="section__note">
-          Втихую ничего не уходит: форма соберёт сообщение и откроет ваш
-          телеграм — отправляете его вы сами.
+          Гарантий не даёт никто — решение всегда за кредитором. Но у МФО
+          требования мягче банковских, и вот с чем к ним обычно приходят.
         </p>
       </div>
 
-      <form class="form" id="lead-form" novalidate>
-        <!-- Без role="alert": сюда уводится фокус, а живой регион вместе с
-             переводом фокуса дают наложение речи. Объявление обеспечивает фокус. -->
-        <div class="form__summary" id="form-summary" tabindex="-1" hidden>
-          <p class="form__summary-title">Проверьте, пожалуйста, поля:</p>
-          <ul id="form-summary-list"></ul>
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="name">Как к вам обращаться</label>
-          <input class="field__input" type="text" id="name" name="name" autocomplete="given-name"
-                 required aria-describedby="name-error">
-          <p class="field__error" id="name-error" hidden></p>
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="contact">Телеграм или телефон</label>
-          <input class="field__input" type="text" id="contact" name="contact" autocomplete="tel"
-                 required aria-describedby="contact-hint contact-error">
-          <p class="field__hint" id="contact-hint">Например: @nickname или +7 900 000-00-00</p>
-          <p class="field__error" id="contact-error" hidden></p>
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="topic">Что интересует</label>
-          <select class="field__input field__input--select" id="topic" name="topic" required aria-describedby="topic-error">
-            <option value="">Выберите из списка</option>
-            <option value="loans">Займ на карту</option>
-            <option value="debit">Дебетовая карта</option>
-            <option value="credit">Кредитная карта</option>
-            <option value="other">Другое, нужна консультация</option>
-          </select>
-          <p class="field__error" id="topic-error" hidden></p>
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="comment">Комментарий <span class="field__optional">— необязательно</span></label>
-          <textarea class="field__input field__input--area" id="comment" name="comment" rows="4"></textarea>
-        </div>
-
-        <div class="field field--check">
-          <input class="field__check" type="checkbox" id="consent" name="consent" required aria-describedby="consent-error">
-          <label class="field__checklabel" for="consent">
-            Согласен на обработку контактных данных для ответа на заявку
-          </label>
-          <p class="field__error" id="consent-error" hidden></p>
-        </div>
-
-        <button class="btn btn--gold btn--wide" type="submit" aria-describedby="submit-note">
-          Отправить заявку
-          <svg class="btn__arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <!-- Предупреждение стоит у самой кнопки, а не абзацем выше: иначе
-             при переходе по Tab оно просто не будет прочитано (SC 3.2.5) -->
-        <p class="field__hint" id="submit-note">
-          Откроется телеграм в новой вкладке с готовым сообщением. Я не выдаю
-          займы и не принимаю решение по заявке — это делает банк или МФО. 18+
-        </p>
-
-        <!-- Без role="status": сюда уводится фокус, а живой регион вместе с
-             переводом фокуса дают наложение речи -->
-        <p class="form__success" id="form-success" tabindex="-1" hidden></p>
-      </form>
+      <ul class="who" role="list">
+        <li class="who__item reveal">
+          <h3 class="who__title">С неидеальной кредитной историей</h3>
+          <p class="who__text">Часть МФО из подборки смотрит не только на скоринговый балл. Отказ банка не закрывает дорогу к займу.</p>
+        </li>
+        <li class="who__item reveal">
+          <h3 class="who__title">Без справок и поручителей</h3>
+          <p class="who__text">По займам обычно хватает паспорта и карты. Справку о доходах чаще спрашивают банки по кредиткам.</p>
+        </li>
+        <li class="who__item reveal">
+          <h3 class="who__title">С 18 лет</h3>
+          <p class="who__text">Нижняя планка у МФО — 18 лет, у банков по картам чаще 21 год. Точный возраст — в условиях партнёра.</p>
+        </li>
+        <li class="who__item reveal">
+          <h3 class="who__title">Самозанятым и пенсионерам</h3>
+          <p class="who__text">Трудовая книжка нужна не везде. Подтверждением дохода могут быть выписка, справка из приложения или пенсия.</p>
+        </li>
+      </ul>
     </div>
   </section>
 
+  <!-- ================= ПОДБОР / ЗАЯВКА ================= -->
+
   <!-- ================= ПРИНЦИПЫ ================= -->
-  <section class="section section--alt" id="trust" aria-labelledby="trust-title">
+  <section class="section" id="trust" aria-labelledby="trust-title">
     <div class="shell">
       <p class="meta-row meta-row--section">
-        <span class="meta">05 / Принципы</span>
+        <span class="meta">06 / Принципы</span>
         <span class="meta">Честно о том, как всё устроено</span>
       </p>
 
@@ -297,10 +344,10 @@
   </section>
 
   <!-- ================= ВОПРОСЫ ================= -->
-  <section class="section" id="faq" aria-labelledby="faq-title" tabindex="-1">
+  <section class="section section--alt" id="faq" aria-labelledby="faq-title" tabindex="-1">
     <div class="shell shell--narrow">
       <p class="meta-row meta-row--section">
-        <span class="meta">06 / Вопросы</span>
+        <span class="meta">07 / Вопросы</span>
         <span class="meta">6 ответов</span>
       </p>
 
@@ -316,7 +363,7 @@
               <span class="faq__icon" aria-hidden="true"></span>
             </button>
           </h3>
-          <div class="faq__a" id="faq-p1" role="region" aria-labelledby="faq-b1">
+          <div class="faq__a" id="faq-p1">
             <p>Нет. Для вас всё бесплатно. Я зарабатываю на партнёрских отчислениях: банк или МФО платят за клиента, который пришёл по ссылке. На стоимость продукта это не влияет.</p>
           </div>
         </div>
@@ -324,12 +371,12 @@
         <div class="faq__item">
           <h3>
             <button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-p2" id="faq-b2">
-              <span>Почему в карточках нет ставок и лимитов?</span>
+              <span>Цифры в карточках точные?</span>
               <span class="faq__icon" aria-hidden="true"></span>
             </button>
           </h3>
-          <div class="faq__a" id="faq-p2" role="region" aria-labelledby="faq-b2" hidden>
-            <p>Потому что банки меняют тарифы чаще, чем обновляется любая подборка, а часть условий зависит от вашей кредитной истории и региона. Цифра на витрине, не совпавшая с реальной, — это недостоверная реклама. Итоговые условия всегда те, что вы видите на сайте партнёра при оформлении.</p>
+          <div class="faq__a" id="faq-p2" hidden>
+            <p>Это максимумы, которые партнёр показывает в своей рекламе: «до 100 000 ₽», «до 168 дней». Реальные сумма, ставка и лимит зависят от вашей кредитной истории, дохода и региона, а тарифы банки меняют без предупреждения. Итоговые условия всегда те, что вы видите на сайте партнёра при оформлении, — они и имеют силу.</p>
           </div>
         </div>
 
@@ -340,7 +387,7 @@
               <span class="faq__icon" aria-hidden="true"></span>
             </button>
           </h3>
-          <div class="faq__a" id="faq-p3" role="region" aria-labelledby="faq-b3" hidden>
+          <div class="faq__a" id="faq-p3" hidden>
             <p>Зависит от банка или МФО — сроки указаны у них на сайте. По займам это обычно минуты, по картам решение приходит в тот же день. Я на скорость рассмотрения не влияю и в процессе не участвую.</p>
           </div>
         </div>
@@ -352,7 +399,7 @@
               <span class="faq__icon" aria-hidden="true"></span>
             </button>
           </h3>
-          <div class="faq__a" id="faq-p4" role="region" aria-labelledby="faq-b4" hidden>
+          <div class="faq__a" id="faq-p4" hidden>
             <p>Отказ одного банка не означает отказ везде: скоринг у всех разный. Попробуйте другое предложение из той же категории или напишите мне через форму подбора — предложу варианты под вашу ситуацию.</p>
           </div>
         </div>
@@ -364,7 +411,7 @@
               <span class="faq__icon" aria-hidden="true"></span>
             </button>
           </h3>
-          <div class="faq__a" id="faq-p5" role="region" aria-labelledby="faq-b5" hidden>
+          <div class="faq__a" id="faq-p5" hidden>
             <p>Нет. Анкеты заполняются на стороне банка или МФО. Единственное, что можете оставить мне вы сами, — имя и контакт в форме подбора, чтобы я ответил. Эти данные никуда не передаются.</p>
           </div>
         </div>
@@ -376,7 +423,7 @@
               <span class="faq__icon" aria-hidden="true"></span>
             </button>
           </h3>
-          <div class="faq__a" id="faq-p6" role="region" aria-labelledby="faq-b6" hidden>
+          <div class="faq__a" id="faq-p6" hidden>
             <p>Да, подборка открыта для партнёров. Напишите через форму выше и коротко опишите продукт и условия — отвечу в течение дня.</p>
           </div>
         </div>
@@ -394,10 +441,10 @@
         <span class="brand__name">ЛИМИТ</span>
       </a>
       <nav aria-label="Навигация в подвале">
-        <ul class="site-footer__nav">
+        <ul class="site-footer__nav" role="list">
+          <li><a href="#pick">Подбор</a></li>
           <li><a href="#offers">Каталог</a></li>
           <li><a href="#how">Как это работает</a></li>
-          <li><a href="#lead">Подбор</a></li>
           <li><a href="#faq">Вопросы</a></li>
         </ul>
       </nav>
@@ -406,9 +453,11 @@
     <p class="site-footer__disclaimer">
       ЛИМИТ не является банком или микрофинансовой организацией и не оказывает
       финансовых услуг. Сайт размещает предложения партнёров и может получать
-      вознаграждение за переход по ссылке. Информация носит справочный характер
-      и не является публичной офертой — актуальные тарифы и условия смотрите
-      на сайте партнёра. 18+
+      вознаграждение за переход по ссылке. Суммы, сроки и ставки указаны как
+      максимальные рекламные значения партнёров; информация носит справочный
+      характер и не является публичной офертой — актуальные тарифы и условия
+      смотрите на сайте партнёра. Логотипы принадлежат их правообладателям.
+      18+
     </p>
 
     <p class="site-footer__legal">© <span id="year">2026</span> ЛИМИТ</p>
